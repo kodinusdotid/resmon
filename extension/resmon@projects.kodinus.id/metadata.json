@@ -1,0 +1,15 @@
+{
+  "uuid": "resmon@projects.kodinus.id",
+  "name": "NetSpeed & Resource Monitor",
+  "description": "Real-time network speed, traffic history and system resource monitor (CPU, memory, disk). Works on its own; optionally uses the resmond daemon for long-term history.",
+  "shell-version": [
+    "46",
+    "47",
+    "48",
+    "49",
+    "50",
+    "51"
+  ],
+  "version": 1,
+  "url": "https://github.com/kodinusdotid/resmon"
+}

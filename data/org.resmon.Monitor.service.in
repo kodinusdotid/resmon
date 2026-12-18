@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=org.resmon.Monitor
+Exec=@BINDIR@/resmond

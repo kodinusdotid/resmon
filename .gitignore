@@ -1,0 +1,17 @@
+target/
+*.db
+*.db-*
+
+# AI tool config
+.agents/
+.claude/
+.devin/
+.kiro/
+.minimax/
+.qoder/
+.qwen/
+.tabnine/
+.trae/
+.windsurf/
+.zcode/
+skills-lock.json

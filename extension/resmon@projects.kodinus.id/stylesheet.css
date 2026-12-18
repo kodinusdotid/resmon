@@ -1,0 +1,67 @@
+/* NetSpeed & Resource Monitor
+ *
+ * Design tokens
+ *   spacing : 4 (xs)  8 (sm)  12 (md)
+ *   radius  : 12 cards · 8 inner surfaces (graph, options) · 99 pills (tabs, chips)
+ *   surface : rgba(255,255,255,0.05) card · 0.04 inner · 0.07 control · 0.16 hover · 0.20 selected
+ *   text    : full / 0.70 secondary / 0.60 tertiary
+ *   data    : download #78aeed · upload #ffa348 · warn #f8e45c · critical #ed333b
+ */
+
+/* ---- panel ---- */
+.resmon-panel-box { spacing: 6px; }
+.resmon-panel-label { font-feature-settings: "tnum"; min-width: 6.3em; text-align: right; }
+.resmon-offline { opacity: 0.6; }
+
+/* ---- popup shell: one padded container, so every card shares the same edges ---- */
+.resmon-popup { min-width: 26em; }
+.resmon-popup .resmon-content { padding: 0; min-height: 0; spacing: 0; }
+.resmon-root { padding: 12px; spacing: 12px; }
+.resmon-page { spacing: 12px; }
+
+/* ---- layout primitives ---- */
+.resmon-card { background-color: rgba(255,255,255,0.05); border-radius: 12px; padding: 12px; spacing: 8px; }
+.resmon-rows { spacing: 4px; }
+.resmon-hgap { spacing: 8px; }
+.resmon-chips { spacing: 4px; }
+.resmon-bar-row { spacing: 4px; }
+
+/* ---- type ---- */
+.resmon-card-title { font-size: 0.8em; font-weight: bold; opacity: 0.6; }
+.resmon-key { opacity: 0.7; }
+.resmon-value { font-feature-settings: "tnum"; text-align: right; }
+.resmon-caption { font-size: 0.85em; opacity: 0.7; }
+.resmon-speed { font-size: 1.5em; font-weight: bold; font-feature-settings: "tnum"; }
+.resmon-span { font-weight: bold; }
+.resmon-axis-label { font-size: 0.85em; opacity: 0.7; font-feature-settings: "tnum"; }
+.resmon-empty { opacity: 0.7; font-style: italic; }
+.resmon-footer { font-size: 0.85em; opacity: 0.6; max-width: 24em; }
+.resmon-down { color: #78aeed; }
+.resmon-up { color: #ffa348; }
+
+/* ---- tabs ---- */
+.resmon-tabs { background-color: rgba(255,255,255,0.06); border-radius: 99px; padding: 4px; spacing: 4px; }
+.resmon-tab { padding: 4px 12px; border-radius: 99px; font-weight: bold; }
+.resmon-tab:hover, .resmon-tab:focus { background-color: rgba(255,255,255,0.12); }
+.resmon-tab.active { background-color: rgba(255,255,255,0.20); }
+
+/* ---- controls ---- */
+.resmon-chip { padding: 4px 12px; border-radius: 99px; font-size: 0.9em; background-color: rgba(255,255,255,0.07); }
+.resmon-chip:hover, .resmon-chip:focus { background-color: rgba(255,255,255,0.16); }
+.resmon-chip.active { background-color: rgba(120,174,237,0.40); font-weight: bold; }
+.resmon-chip:insensitive { opacity: 0.35; }
+
+.resmon-option { padding: 8px 12px; border-radius: 8px; background-color: rgba(255,255,255,0.04); }
+.resmon-option:hover, .resmon-option:focus { background-color: rgba(255,255,255,0.12); }
+.resmon-option.active { background-color: rgba(120,174,237,0.28); font-weight: bold; }
+
+/* ---- graph ---- */
+.resmon-graph { border-radius: 8px; background-color: rgba(255,255,255,0.04); }
+
+/* ---- bars ---- */
+.resmon-bar-track { height: 6px; border-radius: 3px; background-color: rgba(255,255,255,0.12); }
+.resmon-bar-seg { height: 6px; }
+.resmon-bar-seg.accent, .resmon-bar-seg.down { background-color: #78aeed; }
+.resmon-bar-seg.up { background-color: #ffa348; }
+.resmon-bar-seg.warn { background-color: #f8e45c; }
+.resmon-bar-seg.crit { background-color: #ed333b; }

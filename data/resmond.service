@@ -1,0 +1,20 @@
+# Optional: run the backend as a systemd user service instead of (only) D-Bus activation.
+#   cp data/resmond.service ~/.config/systemd/user/ && systemctl --user enable --now resmond
+[Unit]
+Description=NetSpeed & Resource Monitor backend
+After=dbus.socket
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/resmond
+Restart=on-failure
+RestartSec=2
+# Hardening: the daemon only reads /proc and /sys and writes its own database
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=%h/.local/share/resmon
+PrivateTmp=yes
+
+[Install]
+WantedBy=default.target
