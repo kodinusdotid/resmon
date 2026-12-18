@@ -1,0 +1,54 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}
+body{width:960px;height:540px;overflow:hidden;font-family:"Cantarell","Adwaita Sans","Inter",system-ui,sans-serif;color:#fff;
+background:radial-gradient(900px 500px at 85% 10%,#2b3f66 0%,transparent 60%),radial-gradient(700px 500px at 0% 100%,#4a2f2a 0%,transparent 55%),#16181f;position:relative}
+.bar{position:absolute;left:0;right:0;top:0;height:30px;background:#000;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:13px;font-weight:600}
+.bar .m{display:flex;gap:14px;align-items:center}
+.d{color:#78aeed}.u{color:#ffa348}
+.pill{background:rgba(255,255,255,.14);border-radius:99px;padding:3px 12px;display:flex;gap:12px}
+.left{position:absolute;left:56px;top:118px;width:380px}
+.badge{display:inline-flex;gap:8px;align-items:center;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#9fc3f2;background:rgba(120,174,237,.14);padding:6px 12px;border-radius:99px}
+h1{font-size:50px;line-height:1.04;margin:20px 0 16px;font-weight:800;letter-spacing:-.02em}
+h1 span{background:linear-gradient(90deg,#78aeed,#ffa348);-webkit-background-clip:text;color:transparent}
+p{font-size:17px;line-height:1.5;color:#c7ccd8}
+.chips{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap}
+.chips i{font-style:normal;font-size:13px;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.08)}
+.pop{position:absolute;left:480px;top:44px;width:430px;background:#242428;border-radius:22px;padding:14px;box-shadow:0 30px 70px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08);transform:rotate(0deg)}
+.tabs{display:flex;background:rgba(255,255,255,.06);border-radius:99px;padding:4px;gap:4px;margin-bottom:12px}
+.tabs b{flex:1;text-align:center;font-size:13px;padding:6px;border-radius:99px;font-weight:600;color:#bbb}
+.tabs b.a{background:rgba(255,255,255,.2);color:#fff}
+.card{background:rgba(255,255,255,.05);border-radius:12px;padding:12px;margin-bottom:10px}
+.sp{display:flex;gap:10px}.sp>div{flex:1}
+.lbl{font-size:11px;color:#9a9aa5;text-transform:uppercase;letter-spacing:.08em}
+.big{font-size:27px;font-weight:800;margin-top:2px}.big small{font-size:14px;font-weight:600}
+.chipr{display:flex;gap:6px;margin:10px 0 8px}
+.chipr i{font-style:normal;font-size:11px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.07)}
+.chipr i.a{background:rgba(120,174,237,.4);font-weight:700}
+.row{display:flex;align-items:center;gap:10px;font-size:13px;margin:7px 0}
+.row span:first-child{width:52px;color:#bbb}.row em{font-style:normal;width:84px;text-align:right;font-weight:600}
+.tr{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.12)}.tr s{display:block;height:100%;border-radius:3px}
+</style></head><body>
+<div class="bar"><span>Activities</span><span>Fri 18 Dec  14:32</span>
+<div class="m"><div class="pill"><span class="d">↓ 12.40 MB/s</span><span class="u">↑ 1.82 MB/s</span></div><span>◖ ◗ ⏻</span></div></div>
+
+<div class="left"><span class="badge">GNOME Shell 46 – 51</span>
+<h1>NetSpeed &amp;<br><span>Resource Monitor</span></h1>
+<p>Kecepatan jaringan, riwayat trafik, CPU, memori, dan disk — langsung di top bar GNOME.</p>
+<div class="chips"><i>Live</i><i>History 24 jam</i><i>CPU · RAM · Disk</i><i>Tanpa daemon</i></div></div>
+
+<div class="pop">
+<div class="tabs"><b class="a">Network</b><b>Resources</b><b>Settings</b></div>
+<div class="card"><div class="sp"><div><div class="lbl">Download</div><div class="big d">12.40 <small>MB/s</small></div></div>
+<div><div class="lbl">Upload</div><div class="big u">1.82 <small>MB/s</small></div></div></div>
+<div class="chipr"><i>1 min</i><i class="a">5 min</i><i>1 h</i><i>6 h</i><i>24 h</i></div>
+<svg width="380" height="120" viewBox="0 0 380 120" style="background:rgba(255,255,255,.04);border-radius:8px;display:block">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#78aeed" stop-opacity=".6"/><stop offset="1" stop-color="#78aeed" stop-opacity=".04"/></linearGradient></defs>
+<g stroke="rgba(255,255,255,.07)"><path d="M0 30H380M0 60H380M0 90H380"/></g>
+<path d="M0 120L0 92L20 85L40 70L60 78L80 52L100 60L120 38L140 56L160 30L180 44L200 66L220 40L240 22L260 36L280 28L300 50L320 34L340 24L360 38L380 30L380 120Z" fill="url(#g)"/>
+<path d="M0 92L20 85L40 70L60 78L80 52L100 60L120 38L140 56L160 30L180 44L200 66L220 40L240 22L260 36L280 28L300 50L320 34L340 24L360 38L380 30" fill="none" stroke="#78aeed" stroke-width="2"/>
+<path d="M0 108L30 104L60 106L90 98L120 102L150 96L180 104L210 100L240 94L270 99L300 92L330 97L360 95L380 96" fill="none" stroke="#ffa348" stroke-width="2"/></svg></div>
+<div class="card" style="margin:0"><div class="row"><span>CPU</span><div class="tr"><s style="width:34%;background:#78aeed"></s></div><em>34%</em></div>
+<div class="row"><span>Memory</span><div class="tr"><s style="width:61%;background:#78aeed"></s></div><em>9.8 / 16 GB</em></div>
+<div class="row"><span>Swap</span><div class="tr"><s style="width:78%;background:#f8e45c"></s></div><em>3.1 / 4 GB</em></div>
+<div class="row"><span>Disk</span><div class="tr"><s style="width:47%;background:#78aeed"></s></div><em>212 / 450 GB</em></div></div>
+</div></body></html>

@@ -83,6 +83,7 @@ GLib.timeout_add(GLib.PRIORITY_DEFAULT, 2600, () => {
         check(!b.connected, 'stop() disconnects');
         const again = new M.LocalBackend({onSnapshot: () => {}, onSettings: x => { settings = x; }}, dir);
         again.start();
+        await new Promise(r => GLib.timeout_add(GLib.PRIORITY_DEFAULT, 300, () => { r(); return GLib.SOURCE_REMOVE; }));
         check(settings.retention_days === 30, 'settings persist across instances');
         again.stop();
         GLib.spawn_command_line_sync(`rm -rf ${GLib.shell_quote(dir)}`);

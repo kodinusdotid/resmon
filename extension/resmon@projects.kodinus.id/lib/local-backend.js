@@ -27,17 +27,19 @@ const DEFAULTS = {
 
 const decoder = new TextDecoder();
 
-function readText(path) {
+Gio._promisify(Gio.File.prototype, 'load_contents_async', 'load_contents_finish');
+
+async function readText(path) {
     try {
-        const [ok, bytes] = GLib.file_get_contents(path);
-        return ok ? decoder.decode(bytes) : null;
+        const [bytes] = await Gio.File.new_for_path(path).load_contents_async(null);
+        return decoder.decode(bytes);
     } catch (_e) {
         return null;
     }
 }
 
-function readTrim(path) {
-    const s = readText(path)?.trim();
+async function readTrim(path) {
+    const s = (await readText(path))?.trim();
     return s ? s : null;
 }
 
@@ -227,6 +229,8 @@ export class LocalBackend {
         this._tickId = 0;
         this._saveId = 0;
         this._running = false;
+        this._runGen = 0;
+        this._tickGen = 0;
         this._resetRuntime();
     }
 
@@ -252,16 +256,26 @@ export class LocalBackend {
         if (this._running)
             return;
         this._running = true;
+        this._runGen++;
         this._resetRuntime();
-        this._load();
-        this._sys = this._readSystem();
         this._cb.onConnected?.(true);
         this._cb.onSettings?.({...this._settings});
-        this._tick();
+        this._init().catch(e => console.warn(`resmon: start failed: ${e.message}`));
         this._saveId = GLib.timeout_add_seconds(GLib.PRIORITY_LOW, SAVE_EVERY_SECS, () => {
             this._save();
             return GLib.SOURCE_CONTINUE;
         });
+    }
+
+    async _init() {
+        const gen = this._runGen;
+        await this._load();
+        const sys = await this._readSystem();
+        if (!this._running || gen !== this._runGen)
+            return;
+        this._sys = sys;
+        this._cb.onSettings?.({...this._settings});
+        await this._tick();
     }
 
     stop() {
@@ -281,10 +295,10 @@ export class LocalBackend {
 
     // ----- persistence -----
 
-    _load() {
+    async _load() {
         if (!this._stateFile)
             return;
-        const text = readText(this._stateFile);
+        const text = await readText(this._stateFile);
         if (!text)
             return;
         try {
@@ -324,22 +338,23 @@ export class LocalBackend {
 
     // ----- readers -----
 
-    _readSystem() {
-        const stat = readText('/proc/stat') ?? '';
-        const cpuinfo = readText('/proc/cpuinfo') ?? '';
-        const model = cpuinfo.split('\n')
+    async _readSystem() {
+        const [stat, cpuinfo, osr, hostname, kernel] = await Promise.all([
+            readText('/proc/stat'), readText('/proc/cpuinfo'), readText('/etc/os-release'),
+            readTrim('/proc/sys/kernel/hostname'), readTrim('/proc/sys/kernel/osrelease'),
+        ]);
+        const model = (cpuinfo ?? '').split('\n')
             .find(l => /^(model name|Model|Hardware)/.test(l))?.split(':')[1]?.trim() ?? '';
-        const osr = readText('/etc/os-release') ?? '';
         return {
-            hostname: readTrim('/proc/sys/kernel/hostname') ?? '',
-            os: osr.match(/^PRETTY_NAME="?([^"\n]*)"?/m)?.[1] ?? 'Linux',
-            kernel: readTrim('/proc/sys/kernel/osrelease') ?? '',
+            hostname: hostname ?? '',
+            os: (osr ?? '').match(/^PRETTY_NAME="?([^"\n]*)"?/m)?.[1] ?? 'Linux',
+            kernel: kernel ?? '',
             cpu_model: model,
-            cores: countCores(stat),
+            cores: countCores(stat ?? ''),
         };
     }
 
-    _readInterface(name) {
+    async _readInterface(name) {
         const dir = `/sys/class/net/${name}`;
         if (!GLib.file_test(dir, GLib.FileTest.IS_DIR))
             return null;
@@ -353,30 +368,32 @@ export class LocalBackend {
             kind = 'wifi';
         else if (target.includes('/devices/virtual/'))
             kind = 'virtual';
-        else if (readTrim(`${dir}/type`) === '1')
+        else if (await readTrim(`${dir}/type`) === '1')
             kind = 'ethernet';
         else
             kind = 'other';
-        const speed = Number(readTrim(`${dir}/speed`));
-        const mtu = Number(readTrim(`${dir}/mtu`));
-        const mac = readTrim(`${dir}/address`);
+        const [speedText, mtuText, mac, operstate] = await Promise.all(
+            ['speed', 'mtu', 'address', 'operstate'].map(f => readTrim(`${dir}/${f}`)));
+        const speed = Number(speedText);
+        const mtu = Number(mtuText);
         return {
             name,
             kind,
-            state: readTrim(`${dir}/operstate`) ?? 'unknown',
+            state: operstate ?? 'unknown',
             mac: mac && mac !== '00:00:00:00:00:00' ? mac : null,
             mtu: mtu > 0 ? mtu : null,
             speed_mbps: speed > 0 ? speed : null,
         };
     }
 
-    _scan(nowUs) {
-        this._ifaces = listDir('/sys/class/net')
+    async _scan(nowUs) {
+        const ifaces = await Promise.all(listDir('/sys/class/net')
             .filter(n => n !== 'lo')
-            .map(n => this._readInterface(n))
+            .map(n => this._readInterface(n)));
+        this._ifaces = ifaces
             .filter(Boolean)
             .sort((a, b) => a.name < b.name ? -1 : 1);
-        this._route = parseDefaultRoute(readText('/proc/net/route') ?? '');
+        this._route = parseDefaultRoute(await readText('/proc/net/route') ?? '');
         this._devices = new Set(listDir('/sys/block')
             .filter(n => !VIRTUAL_BLOCK_PREFIXES.some(p => n.startsWith(p))));
         this._lastScan = nowUs;
@@ -405,21 +422,25 @@ export class LocalBackend {
 
     // ----- sampling -----
 
-    _tick() {
+    async _tick() {
         this._tickId = 0;
         if (!this._running)
             return;
+        // a newer tick (e.g. after a setting change) supersedes one still reading files
+        const gen = ++this._tickGen;
         const nowUs = GLib.get_monotonic_time();
         const wall = nowSecs();
         if (this._lastScan === 0 || nowUs - this._lastScan >= RESCAN_US)
-            this._scan(nowUs);
+            await this._scan(nowUs);
 
-        const network = this._sampleNetwork(nowUs, wall);
-        const resources = this._sampleResources(nowUs);
+        const [network, resources] = await Promise.all([
+            this._sampleNetwork(nowUs, wall), this._sampleResources(nowUs)]);
+        if (!this._running || gen !== this._tickGen)
+            return;
         this._closeBucket(wall, false);
 
         this._tickId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, this._settings.refresh_ms, () => {
-            this._tick();
+            this._tick().catch(e => console.warn(`resmon: sample failed: ${e.message}`));
             return GLib.SOURCE_REMOVE;
         });
         this._cb.onSnapshot?.({
@@ -431,7 +452,7 @@ export class LocalBackend {
         });
     }
 
-    _sampleNetwork(nowUs, wall) {
+    async _sampleNetwork(nowUs, wall) {
         const st = {
             available: false, error: null, iface: null, auto: this._settings.interface === AUTO,
             info: null, ip: null, rx_bps: 0, tx_bps: 0,
@@ -447,8 +468,9 @@ export class LocalBackend {
         st.iface = name;
         st.info = this._ifaces.find(i => i.name === name) ?? null;
 
-        const rxText = readTrim(`/sys/class/net/${name}/statistics/rx_bytes`);
-        const txText = readTrim(`/sys/class/net/${name}/statistics/tx_bytes`);
+        const [rxText, txText] = await Promise.all([
+            readTrim(`/sys/class/net/${name}/statistics/rx_bytes`),
+            readTrim(`/sys/class/net/${name}/statistics/tx_bytes`)]);
         if (rxText === null || txText === null) {
             this._prevNet = null;
             this._lastScan = 0; // the interface may have vanished: rescan next tick
@@ -497,9 +519,10 @@ export class LocalBackend {
         this._netAcc.tx += dtx;
     }
 
-    _sampleResources(nowUs) {
+    async _sampleResources(nowUs) {
         let cpuPct = null;
-        const stat = readText('/proc/stat');
+        const [stat, ds, loadText, mem, upText] = await Promise.all(
+            ['stat', 'diskstats', 'loadavg', 'meminfo', 'uptime'].map(f => readText(`/proc/${f}`)));
         const times = stat ? parseCpuTimes(stat) : null;
         if (times) {
             const p = this._prevCpu;
@@ -509,7 +532,6 @@ export class LocalBackend {
         }
 
         let dr = null, dw = null;
-        const ds = readText('/proc/diskstats');
         if (ds) {
             const [r, w] = parseDiskstats(ds, this._devices);
             const p = this._prevDisk;
@@ -521,9 +543,8 @@ export class LocalBackend {
             this._prevDisk = {r, w, at: nowUs};
         }
 
-        const load = readText('/proc/loadavg')?.trim().split(/\s+/).slice(0, 3).map(Number);
-        const mem = readText('/proc/meminfo');
-        const up = Number(readText('/proc/uptime')?.split(/\s+/)[0]);
+        const load = loadText?.trim().split(/\s+/).slice(0, 3).map(Number);
+        const up = Number(upText?.split(/\s+/)[0]);
         return {
             cpu_pct: cpuPct,
             cores: this._sys.cores,
@@ -597,7 +618,7 @@ export class LocalBackend {
 
     async interfaces() {
         if (this._ifaces.length === 0)
-            this._scan(GLib.get_monotonic_time());
+            await this._scan(GLib.get_monotonic_time());
         return this._ifaces;
     }
 
@@ -618,7 +639,7 @@ export class LocalBackend {
             }
             if (this._tickId)
                 GLib.source_remove(this._tickId);
-            this._tick();
+            this._tick().catch(e => console.warn(`resmon: sample failed: ${e.message}`));
         }
         return true;
     }

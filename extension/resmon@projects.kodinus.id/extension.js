@@ -74,6 +74,9 @@ class SegBar {
             this.actor.disconnect(this._id);
             this._id = 0;
         }
+        this.actor?.destroy();
+        this.actor = null;
+        this._segs = [];
     }
 }
 
@@ -287,12 +290,12 @@ class ResmonIndicator extends PanelMenu.Button {
         nav.add_child(this._hChips.actor);
         const navRow = box(false, 'resmon-hgap');
         this._hPrev = new St.Button({label: '◀', style_class: 'resmon-chip', can_focus: true});
-        this._hPrev.connect('clicked', () => this._navigate(-1));
+        this._hNavIds = [[this._hPrev, this._hPrev.connect('clicked', () => this._navigate(-1))]];
         this._hSpan = label('', 'resmon-span', {x_expand: true, x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER});
         this._hNext = new St.Button({label: '▶', style_class: 'resmon-chip', can_focus: true});
-        this._hNext.connect('clicked', () => this._navigate(1));
+        this._hNavIds.push([this._hNext, this._hNext.connect('clicked', () => this._navigate(1))]);
         this._hNow = new St.Button({label: 'Latest', style_class: 'resmon-chip', can_focus: true});
-        this._hNow.connect('clicked', () => this._goLatest());
+        this._hNavIds.push([this._hNow, this._hNow.connect('clicked', () => this._goLatest())]);
         navRow.add_child(this._hPrev);
         navRow.add_child(this._hSpan);
         navRow.add_child(this._hNext);
@@ -598,8 +601,9 @@ class ResmonIndicator extends PanelMenu.Button {
             const bar = new SegBar();
             this._dailyBars.push(bar);
             wrap.add_child(bar.actor);
-            bar.set([{frac: d.rx_bytes / max, cls: 'down'}, {frac: d.tx_bytes / max, cls: 'up'}]);
+            // attach to the stage first: styling a widget that is not on it logs theme_node warnings
             this._dailyBox.add_child(wrap);
+            bar.set([{frac: d.rx_bytes / max, cls: 'down'}, {frac: d.tx_bytes / max, cls: 'up'}]);
         }
     }
 
@@ -644,6 +648,13 @@ class ResmonIndicator extends PanelMenu.Button {
             b.destroy();
         this._bars = [];
         this._dailyBars = [];
+        for (const [btn, id] of this._hNavIds ?? [])
+            btn.disconnect(id);
+        this._hNavIds = null;
+        for (const k of ['_hPrev', '_hNext', '_hNow', '_panelBox']) {
+            this[k]?.destroy();
+            this[k] = null;
+        }
         super.destroy();
     }
 });
