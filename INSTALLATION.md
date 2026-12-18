@@ -61,3 +61,29 @@ gnome-extensions info resmon@projects.kodinus.id
 | Shows "—" for the network | No active interface (`ip route`), or pick one in the popup → *Interface*. Check `resmond --once`. |
 | History empty after restart | `Persistent` property false? `busctl --user get-property org.resmon.Monitor /org/resmon/Monitor org.resmon.Monitor1 Persistent`; check permissions of `~/.local/share/resmon`. |
 | Extension errors | `journalctl --user -b -g resmon` or `journalctl /usr/bin/gnome-shell -f`. |
+
+## Debian/Ubuntu package
+
+```bash
+./scripts/build-deb.sh              # writes dist/resmon_<version>_<arch>.deb
+sudo apt install ./dist/resmon_*.deb
+```
+
+The package installs `resmond` to `/usr/bin`, the extension to
+`/usr/share/gnome-shell/extensions/`, the D-Bus activation file and an optional
+systemd user unit. Log out and back in, then run
+`gnome-extensions enable resmon@projects.kodinus.id`.
+
+## Other packages
+
+All formats install the same layout through `scripts/install-files.sh [DESTDIR] [PREFIX]`.
+
+| Format | How |
+|---|---|
+| Tarball | `./scripts/build-tarball.sh`, then `sudo ./install.sh [PREFIX]` inside the extracted folder (default `/usr/local`) |
+| Extension zip (extensions.gnome.org) | `./scripts/build-extension-zip.sh` |
+| Arch | `cd packaging/arch && makepkg -si` (set `sha256sums` with `updpkgsums` once the tag exists) |
+| Fedora/openSUSE | `packaging/rpm/resmon.spec`, built with `rpmbuild -bb` (see `.github/workflows/release.yml`) |
+
+Pushing a `v*` tag runs `.github/workflows/release.yml`, which builds the `.deb`, `.rpm`, tarball
+and extension zip and attaches them to a GitHub release.

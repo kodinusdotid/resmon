@@ -15,3 +15,4 @@ target/
 .windsurf/
 .zcode/
 skills-lock.json
+dist/

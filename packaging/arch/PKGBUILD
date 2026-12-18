@@ -1,0 +1,32 @@
+# Maintainer: Kodinus <https://www.kodinus.co.id>
+pkgname=resmon
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='NetSpeed & Resource Monitor for GNOME Shell (extension + optional resmond daemon)'
+arch=('x86_64' 'aarch64')
+url='https://github.com/kodinusdotid/resmon'
+license=('GPL-3.0-or-later')
+depends=('gnome-shell' 'gcc-libs')
+makedepends=('cargo')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP') # replace with `updpkgsums` once the tag is published
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  cargo build --frozen --release --bin resmond
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  cargo test --frozen --release
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  scripts/install-files.sh "$pkgdir" /usr
+}
